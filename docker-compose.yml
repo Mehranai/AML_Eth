@@ -1,0 +1,18 @@
+services:
+  ethereum_ingestor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ethereum_ingestor
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      CLICKHOUSE_URL: http://clickhouse:8123
+    command: ["follow"]
+    networks:
+      - blockchain-net
+
+networks:
+  blockchain-net:
+    external: true
