@@ -35,6 +35,11 @@ pub struct AppConfig {
     pub clickhouse_user: String,
     pub clickhouse_password: String,
     pub clickhouse_database: String,
+    pub neo4j_uri: String,
+    pub neo4j_username: String,
+    pub neo4j_password: String,
+    pub ethereum_api_addr: String,
+    pub eth_graph_max_edges: usize,
     pub rpc_timeout_seconds: u64,
 }
 
@@ -59,6 +64,11 @@ impl AppConfig {
             clickhouse_user: env_string("CLICKHOUSE_USER", "default"),
             clickhouse_password: env_string("CLICKHOUSE_PASSWORD", ""),
             clickhouse_database: env_string("CLICKHOUSE_DB_ETH", "ethereum_aml"),
+            neo4j_uri: env_string("NEO4J_URI", "127.0.0.1:7687"),
+            neo4j_username: env_string("NEO4J_USERNAME", "neo4j"),
+            neo4j_password: env_string("NEO4J_PASSWORD", ""),
+            ethereum_api_addr: env_string("ETHEREUM_API_ADDR", "127.0.0.1:5001"),
+            eth_graph_max_edges: env_parse("ETH_GRAPH_MAX_EDGES", 20_000_usize)?,
             rpc_timeout_seconds: env_parse("RPC_TIMEOUT_SECONDS", 120_u64)?,
         };
 
@@ -90,6 +100,14 @@ impl AppConfig {
         ensure!(
             is_safe_clickhouse_identifier(&self.clickhouse_database),
             "CLICKHOUSE_DB_ETH contains an unsafe identifier"
+        );
+        ensure!(
+            self.eth_graph_max_edges > 0,
+            "ETH_GRAPH_MAX_EDGES must be positive"
+        );
+        ensure!(
+            !self.ethereum_api_addr.trim().is_empty(),
+            "ETHEREUM_API_ADDR must not be empty"
         );
 
         Ok(())

@@ -1,7 +1,10 @@
+pub mod api;
 pub mod config;
 pub mod db;
 pub mod domain;
 pub mod ethereum;
+pub mod graph;
+pub mod investigation;
 pub mod storage;
 
 pub fn init_tracing() {
